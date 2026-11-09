@@ -76,7 +76,13 @@ module.exports = class Cron {
 		let weakref = new WeakRef(record)
 
 		record.what = async function (...internal) {
-			await what(...internal)
+			try {
+				await what(...internal)
+			}
+			catch (e) {
+				str.warn('failed', null, { error: e })
+			}
+
 			self.off(weakref)
 		}
 
