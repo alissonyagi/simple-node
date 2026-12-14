@@ -66,8 +66,11 @@ module.exports = class Cron {
 
 		let pos = this.crontab.indexOf(target)
 
-		if (pos >= 0)
-			this.crontab.splice(pos, 1)
+		if (pos === -1)
+			return
+
+		this.crontab[pos].off = true
+		this.crontab.splice(pos, 1)
 	}
 
 	once (interval, what, ...args) {
@@ -104,6 +107,9 @@ module.exports = class Cron {
 
 		for (let record of this.crontab) {
 			let parsed
+
+			if (record.off)
+				continue
 
 			if (record.interval.constructor.name === 'Date') {
 				if (record.interval.getTime() > this.#nextRun)
